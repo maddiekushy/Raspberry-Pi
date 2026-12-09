@@ -1,80 +1,97 @@
 from gpiozero import Button
-from gpiozero import OutputDevice
 from RPLCD.i2c import CharLCD
 from time import sleep
 
-blue = Button()
-yellow = Button()
-purple = Button()
-pink = Button()
-black = Button()
+blue = Button(4)
+yellow = Button(17)
+purple = Button(27)
+pink = Button(22)
+black = Button(5)
 
 lcd = CharLCD(i2c_expander='PCF8574', address=0x27, port=1, cols=16, rows=2)
 
-lcd.write_string("Press:")
-lcd.crlf()  
-lcd.write_string("BLUE-plastic YELLOW-paper PURPLE-metal PINK-glass BLACK-other")
+def display(line1, line2=""):
+    lcd.clear()
+    lcd.write_string(line1[:16])
+    if line2:
+        lcd.crlf()
+        lcd.write_string(line2[:16])
 
-lcd.sleep(10)
-
-if blue.is_pressed:
-  plastic
-
-elif yellow.is_pressed:
-  paper
-
-elif purple.is_pressed:
-  metal
-
-elif pink.is_pressed:
-  glass
-
-else:
-  other
+def wait_for_choice(btn1, btn2):
+    while True:
+        if btn1.is_pressed:
+            sleep(0.2) 
+            return 1
+        if btn2.is_pressed:
+            sleep(0.2)
+            return 2
+        sleep(0.05)
 
 def plastic():
-  lcd.write_string("PLASTIC: Press BLACK if it's soft, or PINK if it's hard")
-  
-  if black.is_pressed:
-    lcd.write_string("TRASH")
-  
-  if pink.is_pressed:
-    lcd.write_string("RECYCLE")
+    display("PLASTIC:", "BLK:Soft PNK:Hard")
+    choice = wait_for_choice(black, pink)
+    if choice == 1:
+        display("TRASH")
+    else:
+        display("RECYCLE")
 
 def paper():
-  lcd.write_string("PAPER: Press BLACK if it's coated in plastic, or PINK if it's not")
-  
-  if black.is_pressed:
-    lcd.write_string("TRASH")
-  
-  if pink.is_pressed:
-    lcd.write_string("UNCOATED: Press BLUE if it has food on it, or YELLOW if not")
-   
-    if blue.is_pressed:
-      lcd.write_string("COMPOST")
-
-    if yellow.is_pressed:
-      lcd.write_string("RECYCLE")
+    display("PAPER: plastic coated?", "BLK:Yes  PNK:No")
+    choice = wait_for_choice(black, pink)
+    if choice == 1:
+        display("TRASH")
+    else:
+        display("Has food on it?", "BLU:Yes  YEL:No")
+        choice2 = wait_for_choice(blue, yellow)
+        if choice2 == 1:
+            display("COMPOST")
+        else:
+            display("RECYCLE")
 
 def metal():
-  lcd.write_string("METAL: Press BLACK if it's foil, or PINK if it's a can/bottle")
-  
-  if black.is_pressed:
-    lcd.write_string("TRASH")
-  
-  if pink.is_pressed:
-    lcd.write_string("RECYCLE")
+    display("METAL:", "BLK:Foil PNK:Can")
+    choice = wait_for_choice(black, pink)
+    if choice == 1:
+        display("TRASH")
+    else:
+        display("RECYCLE")
 
-def plastic():
-  lcd.write_string("GLASS: RECYCLE")
+def glass():
+    display("GLASS:", "RECYCLE")
 
 def other():
-  lcd.write_string("OTHER: Press BLACK if it's food/organic, or PINK if it's not")
-  
-  if black.is_pressed:
-    lcd.write_string("COMPOST")
-  
-  if pink.is_pressed:
-    lcd.write_string("TRASH")
+    display("Food/Organic?", "BLK:Yes  PNK:No")
+    choice = wait_for_choice(black, pink)
+    if choice == 1:
+        display("COMPOST")
+    else:
+        display("TRASH")
 
+while True:
+    display("BLU:Plas YEL:Pap", "PUR:Met PNK:Gls")
+    
+    while True:
+        if blue.is_pressed:
+            sleep(0.2)
+            plastic()
+            break
+        elif yellow.is_pressed:
+            sleep(0.2)
+            paper()
+            break
+        elif purple.is_pressed:
+            sleep(0.2)
+            metal()
+            break
+        elif pink.is_pressed:
+            sleep(0.2)
+            glass()
+            break
+        elif black.is_pressed:
+            sleep(0.2)
+            other()
+            break
+        sleep(0.05)
+        
+    sleep(4)  
 
